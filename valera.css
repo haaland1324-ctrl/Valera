@@ -1,0 +1,201 @@
+/* Reemplazo: raíz con variables para duraciones y reutilización */
+:root{
+  --bg-1:#071029;
+  --bg-2:#0b233a;
+  --accent-1:#7b61ff;
+  --accent-2:#7fffd4;
+  --accent-3:#ff6bcb;
+
+  /* tiempos reutilizables */
+  --dur-drift: 14s;
+  --dur-epic-in: .9s;
+  --dur-float: 6s;
+  --dur-shine: 3s;
+  --dur-burst: 1.1s;
+
+  /* carrusel: duración y easing para transiciones suaves */
+  --dur-track: .9s;
+  --ease-track: cubic-bezier(.22,.9,.28,1);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(123,97,255,0.10), transparent 12%),
+    radial-gradient(circle at 85% 80%, rgba(255,107,203,0.08), transparent 16%),
+    linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
+  color:#eaf7ff;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  animation: drift var(--dur-drift) linear infinite;
+}
+
+@keyframes drift{
+  0%{background-position:0% 0%,100% 100%,0% 0%}
+  50%{background-position:8% 12%,92% 78%,20% 30%}
+  100%{background-position:0% 0%,100% 100%,0% 0%}
+}
+
+
+/* Epic animation class (unificado en un solo bloque, se eliminó el duplicado) */
+.epic{
+  transform-origin: center;
+  will-change: transform,filter,opacity;
+  background-size: 300% 100%;
+  text-shadow: 0 8px 38px rgba(123,97,255,0.18), 0 2px 10px rgba(127,255,212,0.06);
+
+  /* tres animaciones combinadas en una sola regla */
+  animation:
+    epic-in var(--dur-epic-in) cubic-bezier(.2,.9,.25,1) both,
+    floaty var(--dur-float) ease-in-out 1s infinite,
+    shine var(--dur-shine) linear 0s infinite;
+}
+
+/* Shimmer across the gradient text */
+.epic{
+  animation-name: shine;
+  animation-duration: 3s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes epic-in{
+  0%{opacity:0; transform:translateY(28px) scale(.94) skewY(6deg); filter:blur(10px) saturate(.8)}
+  60%{opacity:1; transform:translateY(-6px) scale(1.03) skewY(0); filter:blur(0) saturate(1.06)}
+  100%{opacity:1; transform:none; filter:blur(0) saturate(1)}
+}
+
+@keyframes floaty{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+  100%{transform:translateY(0)}
+}
+
+@keyframes shine{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+
+/* Burst overlay for a one-time sparkle when the element appears */
+.epic::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:260px;
+  height:260px;
+  transform:translate(-50%,-40%) scale(.6);
+  background:radial-gradient(circle at 45% 35%, rgba(255,255,255,0.12), transparent 8%), radial-gradient(circle at 60% 70%, rgba(127,255,212,0.08), transparent 12%);
+  filter:blur(18px);
+  opacity:0;
+  pointer-events:none;
+  animation: burst var(--dur-burst) cubic-bezier(.2,.9,.25,1) both;
+}
+
+@keyframes burst{
+  0%{opacity:0; transform:translate(-50%,-40%) scale(.3)}
+  40%{opacity:1; transform:translate(-50%,-40%) scale(1.05)}
+  100%{opacity:0; transform:translate(-50%,-40%) scale(1.15)}
+}
+
+/* Fallback for browsers that don't support clipped text */
+@supports not (background-clip: text){
+  h1{color:var(--accent-2); text-shadow:0 6px 20px rgba(123,97,255,0.12)}
+}
+
+/* Heading core styles */
+h1{
+  margin:0;
+  padding:clamp(1rem,4vw,2.25rem);
+  font-weight:800;
+  font-size:clamp(2.2rem,8vw,6rem);
+  text-align:center;
+  letter-spacing:-0.02em;
+  background:linear-gradient(90deg, var(--accent-2), var(--accent-1) 55%, var(--accent-3));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 6px 30px rgba(11,35,58,0.6);
+  border-radius:14px;
+  position:relative;
+  display:inline-block;
+  background-size:200% 100%;
+
+  /* transición suave para el cambio de gradiente y efectos */
+  transition:
+    background-position var(--dur-track) var(--ease-track),
+    filter var(--dur-track) var(--ease-track),
+    text-shadow var(--dur-track) var(--ease-track),
+    transform var(--dur-track) var(--ease-track);
+  background-position: 40% 50%;
+}
+
+/* Small decorative emoji */
+h1::before{
+  content:"✨";
+  display:inline-block;
+  margin-right:.6rem;
+  transform:translateY(-6px) scale(1.03);
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,0.45));
+}
+
+/* Carousel styles */
+.carousel{
+  width:min(980px,96%);
+  max-width:1200px;
+  margin:0 auto;
+  overflow:hidden;
+}
+.carousel-track{
+  display:flex;
+  width:100%;
+  /* transición más suave usando variables */
+  transition: transform var(--dur-track) var(--ease-track);
+  will-change:transform;
+}
+.slide{
+  flex:0 0 100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(1.2rem,6vw,3.5rem) 1rem;
+  min-height:40vh;
+}
+
+/* inactive slides are visually subdued */
+.slide:not(.active) h1{
+  opacity:.12;
+  transform:scale(.98);
+  filter:blur(2px) saturate(.9);
+  transition:
+    opacity calc(var(--dur-track) * 0.8) var(--ease-track),
+    transform calc(var(--dur-track) * 0.8) var(--ease-track),
+    filter calc(var(--dur-track) * 0.8) var(--ease-track),
+    background-position var(--dur-track) var(--ease-track);
+  /* mover gradiente ligeramente para diferenciar estado */
+  background-position: 30% 50%;
+}
+.slide.active h1{
+  opacity:1;
+  transform:none;
+  filter:none;
+  /* gradiente más vivo y centrado cuando está activo */
+  background-position: 65% 50%;
+  transition:
+    opacity var(--dur-track) var(--ease-track),
+    transform var(--dur-track) var(--ease-track),
+    filter var(--dur-track) var(--ease-track),
+    background-position var(--dur-track) var(--ease-track);
+}
+
+/* Small screens: reduce slide height */
+@media (max-width:420px){
+  .slide{min-height:28vh}
+  h1{padding:1rem;font-size:2.4rem}
+}

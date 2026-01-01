@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<HTml lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Hellow world!</title>
+        <link rel="stylesheet" href="valera.css">
+    </head>
+    <body>
+        <div class="carousel" aria-roledescription="carousel">
+            <div class="carousel-track">
+                <div class="slide active"><h1 class="epic">hola Valera we love you dog</h1></div>
+                <div class="slide"><h1 class="epic">hola Valera we love you dog</h1></div>
+                <div class="slide"><h1 class="epic">hola Valera we love you dog</h1></div>
+            </div>
+        </div>
+
+        <script>
+        (function(){
+            const track = document.querySelector('.carousel-track');
+            let slides = Array.from(track.children);
+            // clone first slide for seamless loop
+            const firstClone = slides[0].cloneNode(true);
+            track.appendChild(firstClone);
+            // refresh slides list to include clone
+            slides = Array.from(track.children);
+
+            let index = 0;
+            const intervalMs = 3500;
+
+            function setPosition(){
+                track.style.transform = `translateX(-${index * 100}%)`;
+            }
+
+            function updateActive(){
+                const all = Array.from(track.children);
+                all.forEach((s,i)=> s.classList.toggle('active', i === index));
+                const activeH1 = all[index] && all[index].querySelector('h1');
+                if(activeH1){
+                    activeH1.classList.remove('epic');
+                    void activeH1.offsetWidth;
+                    activeH1.classList.add('epic');
+                }
+            }
+
+            function next(){
+                index++;
+                track.style.transition = 'transform .6s cubic-bezier(.2,.9,.25,1)';
+                setPosition();
+                updateActive();
+            }
+
+            track.addEventListener('transitionend', ()=>{
+                // if we've moved to the clone (index === original count), jump back to 0 without transition
+                const originalCount = slides.length - 1;
+                if(index === originalCount){
+                    track.style.transition = 'none';
+                    index = 0;
+                    setPosition();
+                    updateActive();
+                    // force reflow then restore transition
+                    requestAnimationFrame(()=>{
+                        requestAnimationFrame(()=>{
+                            track.style.transition = 'transform .6s cubic-bezier(.2,.9,.25,1)';
+                        });
+                    });
+                }
+            });
+
+            // start autoplay
+            setPosition();
+            updateActive();
+            setInterval(next, intervalMs);
+        })();
+        </script>
+    </body>
+</HTml>
